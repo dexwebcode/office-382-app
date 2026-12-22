@@ -14,20 +14,25 @@ body {
 
 /* ------ ПАЛИТРА CHROME -------------------------------------------------------- */
 :root {
-  --top-bar: #202124;
-  --tabs-bg: #292a2d;
-  --tab-inactive-bg: #35363a;
-  --tab-inactive-hover: #3c4043;
+  --top-bar: #131210;
+  --tabs-bg: #131210;
+  --tab-inactive-bg: #131210;
+  --tab-inactive-hover: #35363a;
   --tab-inactive-text: #9aa0a6;
-  --tab-active-bg: #3c4043;
+  --tab-active-bg: #2e2f31;
   --tab-active-text: #e8eaed;
   --tab-divider: #5f6368;
   --focus-blue: #8ab4f8;
   --google-blue: #1a73e8;
   --google-red: #d93025;
   --page-bg: #ffffff;
-  --page-text: #202124;
-  --foot: 10px; /* радиус "ножки" вкладки */
+  --page-text: #131210;
+  --foot: 0px; /* радиус "ножки" вкладки; 0 = вкладки идут вплотную */
+  --tab-hl: 6px; /* отступ плашки вкладки: со всех сторон у невыбранной и сверху у выбранной */
+  --tab-radius: 9px; /* скругление плашки вкладки — одинаковое для наведения и выбранной */
+  /* Системный шрифт вкладок — тот, что стоит в ОС, без загрузки из проекта.
+     Подключается в .tab, остальной интерфейс идёт за --font (Montserrat). */
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .chrome {
@@ -44,9 +49,9 @@ body {
   flex: 1 1 auto;
   min-width: 0;         /* иначе полоса не даст сжаться и вытолкнет кнопки */
   display: flex;
-  align-items: flex-end;
+  align-items: stretch; /* вкладка = вся высота строки шапки, текст по её середине */
   background: var(--tabs-bg);
-  padding: 6px 6px 0;   /* 6px + 34px вкладки = 40px высоты шапки */
+  padding: 0 6px;       /* высоты не задаём: её даёт .title-bar (40px) */
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
@@ -64,18 +69,28 @@ body {
   flex: 1 1 0;          /* все вкладки делят ширину поровну */
   min-width: 90px;      /* дальше не сжимаются — полоса скроллится */
   max-width: 240px;     /* максимальная ширина как в Chrome */
-  height: 34px;
+  /* высоты нет: вкладка тянется на всю строку шапки через align-items: stretch */
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 20px;      /* 10px зона "ножки" + 10px внутренний отступ */
+  /* Центр надписи в строке 40px = 20 + padding-top/2. Сверху 0 — значит центр
+     снова 20px: ровно середина ячейки и середина плашки при наведении
+     (6…34px). У плашки выбранной вкладки (6…40px, центр 23px) надпись стоит
+     на 3px выше её середины. Отступ общий для всех вкладок — буквы не прыгают.
+     Слева 14px (было 8, увеличен на 6) — отступ надписи от левого края плашки;
+     справа прежний запас. */
+  padding: 0 20px 0 14px;
   border: none;
   background: transparent;
   color: var(--tab-inactive-text);
   font: inherit;
-  font-size: 13px;
+  /* Обязано стоять ПОСЛЕ font: inherit — этот сброс обнуляет и семейство
+     шрифта, поэтому строкой выше оно ничего бы не дало. */
+  font-family: var(--font-system);
+  font-size: 15px;      /* один кегль для всех вкладок — иначе буквы разъезжаются при выборе */
   cursor: pointer;
   user-select: none;
+  transition: color 0.15s ease; /* надпись светлеет так же плавно, как проявляется плашка */
   /* Шапка окна помечена как drag-зона; в Electron такой элемент не получает
      клики, пока сам не попросит no-drag. Без этой строки вкладки перестанут
      переключаться и окно начнёт таскаться вместо нажатия. */
@@ -94,11 +109,27 @@ body {
   right: var(--foot);
   background: var(--tab-inactive-bg);
   border-radius: 8px 8px 0 0;
+  /* Только фон: появление и исчезновение подсветки — плавное изменение
+     яркости, геометрия при наведении не меняется (ни сжатия, ни роста). */
   transition: background 0.15s ease;
 }
 
 .tab:hover { color: var(--tab-active-text); }
-.tab:hover::before { background: var(--tab-inactive-hover); }
+
+/* Невыбранная вкладка носит свою плашку постоянно: отступ --tab-hl со всех
+   сторон и скругление --tab-radius. В покое она того же цвета, что полоса
+   (--tab-inactive-bg == --tabs-bg), поэтому её не видно, и наведение меняет
+   только яркость. Выбранная вкладка сюда не попадает — у неё тело на всю
+   ячейку со своим отступом сверху (см. .tab.active::before ниже). */
+.tab:not(.active)::before {
+  inset: var(--tab-hl);
+  border-radius: var(--tab-radius);
+}
+
+/* Подсветка при наведении — цвет, не размер. */
+.tab:hover:not(.active)::before {
+  background: var(--tab-inactive-hover);
+}
 
 /* ------ АКТИВНАЯ ВКЛАДКА + ФИРМЕННЫЕ "НОЖКИ" ----------------------------------- */
 .tab.active {
@@ -109,21 +140,34 @@ body {
 .tab.active::before,
 .tab.active:hover::before {
   background: var(--tab-active-bg);
+  /* Сверху отступ --tab-hl, снизу плашка доведена до края строки — то есть
+     впритык к полосе выбранного проекта (border-bottom у .title-bar).
+     Слева и справа на всю ячейку (--foot: 0px). */
+  top: var(--tab-hl);
+  bottom: 0;
+  /* Сверху --tab-radius внутрь, снизу углы прямые — их скругление «наружу»
+     делает вогнутая дуга в .tab.active::after ниже. */
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
 
-/* Вогнутые дуги по бокам активной вкладки — тот самый силуэт Chrome */
+/* Скругление низа выбранной вкладки наружу. border-radius умеет срезать угол
+   только внутрь, поэтому дуга рисуется отдельным слоем: две плитки
+   --tab-radius × --tab-radius поставлены СНАРУЖИ нижних углов плашки, круг
+   в них прозрачен, всё вне круга — цвет вкладки. Получается лепесток, который
+   растёт от боковой грани вниз-наружу и вливается в полосу (border-bottom у
+   .title-bar), а не откусывает угол. */
 .tab.active::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--foot);
+  left: calc(-1 * var(--tab-radius));
+  right: calc(-1 * var(--tab-radius));
+  bottom: 0;                      /* тот же край, что у плашки и полосы */
+  height: var(--tab-radius);
   background:
-    radial-gradient(circle at 0 0, transparent var(--foot), var(--tab-active-bg) calc(var(--foot) + 0.5px))
-      left bottom / var(--foot) var(--foot) no-repeat,
-    radial-gradient(circle at 100% 0, transparent var(--foot), var(--tab-active-bg) calc(var(--foot) + 0.5px))
-      right bottom / var(--foot) var(--foot) no-repeat;
+    radial-gradient(circle at 0 0, transparent var(--tab-radius), var(--tab-active-bg) calc(var(--tab-radius) + 0.5px))
+      left bottom / var(--tab-radius) var(--tab-radius) no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--tab-radius), var(--tab-active-bg) calc(var(--tab-radius) + 0.5px))
+      right bottom / var(--tab-radius) var(--tab-radius) no-repeat;
   pointer-events: none;
 }
 
@@ -145,7 +189,7 @@ body {
   opacity: 0;
 }
 
-/* ------ ЗАГОЛОВОК / КРЕСТИК --------------------------------------------------- */
+/* ------ ЗАГОЛОВОК ------------------------------------------------------------- */
 .tab-title {
   flex: 1 1 auto;
   min-width: 0;
@@ -155,27 +199,13 @@ body {
   text-align: left;
 }
 
-/* Крестик всегда внутри вкладки, как на скриншоте */
-.tab-close {
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: 10px;
-  line-height: 1;
-}
-
-.tab-close:hover { background: rgba(255, 255, 255, 0.18); }
-
 /* ------ КНОПКА "+" ---------------------------------------------------------------- */
 .tab-add {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  margin: 0 0 3px 6px;
+  align-self: center;   /* полоса тянет детей на всю высоту — кнопку держим по центру */
+  margin-left: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -246,7 +276,7 @@ body {
   align-items: center;
   gap: 8px;
   height: 28px;
-  margin-left: 6px;
+  margin-left: -6px;
   padding: 0 12px;
   border-radius: 14px;
   background: var(--top-bar);
