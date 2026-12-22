@@ -6,14 +6,13 @@ type ProjectTabsProps = {
   activeId: number | null;
   onSelect: (id: number) => void;
   onAdd: () => void;
-  onDelete: (id: number) => void;
 };
 
 // ------ ПОЛОСА ВКЛАДОК ПРОЕКТОВ -----------------------------------------------
 // Только рисует вкладки и сообщает наверх о кликах. Список проектов хранится в
 // test-App.tsx: вкладки уехали в шапку окна, а страница контента осталась под
 // шапкой — значит у этих двух кусков должен быть один хозяин данных.
-export default function ProjectTabs({ projects, activeId, onSelect, onAdd, onDelete }: ProjectTabsProps) {
+export default function ProjectTabs({ projects, activeId, onSelect, onAdd }: ProjectTabsProps) {
   return (
     <div className="tabs-bar">
       {projects.map((project) => (
@@ -23,12 +22,6 @@ export default function ProjectTabs({ projects, activeId, onSelect, onAdd, onDel
           onClick={() => onSelect(project.id)}
         >
           <span className="tab-title">{project.name}</span>
-          <span
-            className="tab-close"
-            onClick={(e) => { e.stopPropagation(); onDelete(project.id); }}
-          >
-            ×
-          </span>
         </button>
       ))}
 

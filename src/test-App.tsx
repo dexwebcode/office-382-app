@@ -68,7 +68,6 @@ export default function App() {
           activeId={activeId}
           onSelect={setActiveId}
           onAdd={handleAddProject}
-          onDelete={handleDeleteProject}
         />
       </TitleBar>
 
@@ -81,6 +80,10 @@ export default function App() {
             <>
               <h2>{activeProject.name}</h2>
               <p>Здесь будет содержимое проекта.</p>
+              {/* Удаление живёт на странице проекта: вкладка в шапке только выбирает проект */}
+              <button className="btn-danger" onClick={() => handleDeleteProject(activeProject.id)}>
+                Удалить проект
+              </button>
             </>
           ) : (
             <p>Нет активных проектов. Создайте новый!</p>
