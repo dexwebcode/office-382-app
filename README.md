@@ -15,10 +15,10 @@
 ### 1 терминал
 backend
 ```
-python3 server.py
+python3 backend/server.py
 ```
 ### 2 терминал
 frontend
 ```
-npm run dev
+npm run electron:dev
 ```

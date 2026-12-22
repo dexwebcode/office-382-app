@@ -1,7 +1,7 @@
 // Тулбар (порт main.py _toolbar) и переключатель проектов.
 
 import { useRef } from "react";
-import { ALL, useApp } from "../state/store";
+import { ALL, useApp } from "../services/state/store";
 import { commands, selectedIds } from "../state/commands";
 
 export function Toolbar() {
