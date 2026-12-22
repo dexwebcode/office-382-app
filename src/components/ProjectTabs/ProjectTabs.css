@@ -37,11 +37,16 @@ body {
 }
 
 /* ------ ПОЛОСА ВКЛАДОК --------------------------------------------------------- */
+/* Стоит внутри .title-bar и занимает всё её место кроме кнопок окна.
+   Фон полоса красит сама, поэтому пустой участок справа от вкладок остаётся
+   зоной перетаскивания окна — как в Chrome. */
 .tabs-bar {
+  flex: 1 1 auto;
+  min-width: 0;         /* иначе полоса не даст сжаться и вытолкнет кнопки */
   display: flex;
   align-items: flex-end;
   background: var(--tabs-bg);
-  padding: 8px 8px 0;
+  padding: 6px 6px 0;   /* 6px + 34px вкладки = 40px высоты шапки */
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
@@ -71,6 +76,10 @@ body {
   font-size: 13px;
   cursor: pointer;
   user-select: none;
+  /* Шапка окна помечена как drag-зона; в Electron такой элемент не получает
+     клики, пока сам не попросит no-drag. Без этой строки вкладки перестанут
+     переключаться и окно начнёт таскаться вместо нажатия. */
+  -webkit-app-region: no-drag;
 }
 
 .tab > * { position: relative; z-index: 1; }
@@ -136,9 +145,7 @@ body {
   opacity: 0;
 }
 
-/* ------ FAVICON / ЗАГОЛОВОК / КРЕСТИК -------------------------------------------- */
-.tab-favicon { flex: 0 0 16px; opacity: 0.9; }
-
+/* ------ ЗАГОЛОВОК / КРЕСТИК --------------------------------------------------- */
 .tab-title {
   flex: 1 1 auto;
   min-width: 0;
@@ -179,6 +186,7 @@ body {
   font-size: 18px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
+  -webkit-app-region: no-drag; /* та же причина, что у .tab */
 }
 
 .tab-add:hover {
@@ -254,13 +262,8 @@ body {
 }
 
 /* ------ КОНТЕНТ СТРАНИЦЫ --------------------------------------------------------------- */
-.content {
-  flex: 1;
-  background: var(--page-bg);
-  color: var(--page-text);
-  padding: 28px 32px;
-}
-
+/* Базовый класс .content переехал в src/test-App.css — вслед за разметкой
+   страницы, которая теперь рисуется не здесь. Ниже только его части. */
 .content-status { color: #5f6368; }
 
 .content-head {
@@ -348,6 +351,5 @@ body {
 
 /* ------ МОБИЛЬНАЯ ВЕРСИЯ ------------------------------------------------------------------ */
 @media (max-width: 600px) {
-  .content { padding: 20px 16px; }
   .rename-input { min-width: 0; flex: 1 1 160px; }
 }

@@ -2,27 +2,14 @@
 .title-bar {
   display: flex;
   align-items: stretch;
-  height: 32px;
+  height: 40px; /* Вкладки (34px) легли в эту же строку — строка стала выше */
+  flex-shrink: 0; /* Шапка не сжимается, когда контент под ней прокручивается */
   background: #202124; /* Самый темный цвет из твоей палитры Chrome */
   color: #9aa0a6;
   font-family: var(--font);
   font-size: 12px;
   user-select: none;
   -webkit-app-region: drag; /* Вся панель по умолчанию перетаскивается */
-}
-
-/* ------ ЗОНА ПЕРЕТАСКИВАНИЯ (левая часть) ----------------------------------- */
-.title-bar-drag {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding-left: 12px;
-  -webkit-app-region: drag;
-}
-
-.app-title {
-  letter-spacing: 0.5px;
-  opacity: 0.8;
 }
 
 /* ------ КНОПКИ УПРАВЛЕНИЯ (правая часть) ------------------------------------ */
@@ -34,7 +21,7 @@
 
 .control-btn {
   width: 46px;
-  height: 32px;
+  height: auto; /* Равняется высоте .title-bar через align-items: stretch */
   display: flex;
   align-items: center;
   justify-content: center;
