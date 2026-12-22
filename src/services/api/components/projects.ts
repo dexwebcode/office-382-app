@@ -1,0 +1,29 @@
+import { Project } from "../api";
+
+const API_URL = 'http://localhost:5001';
+
+// 1. Получить все проекты
+export const fetchProjects = async (): Promise<Project[]> => {
+  const response = await fetch(`${API_URL}/projects`);
+  if (!response.ok) throw new Error('Ошибка сети');
+  return response.json();
+};
+
+// 2. Создать новый проект
+export const createProject = async (name: string): Promise<Project> => {
+  const response = await fetch(`${API_URL}/projects`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) throw new Error('Ошибка создания');
+  return response.json();
+};
+
+// 3. Удалить проект
+export const deleteProjectApi = async (id: number): Promise<void> => {
+  const response = await fetch(`${API_URL}/projects/${id}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) throw new Error('Ошибка удаления');
+};
