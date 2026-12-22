@@ -9,6 +9,10 @@
   /* Полоса выбранного проекта на всю ширину окна, под строкой вкладок.
      Границей шапки, а не тенью: фон .tabs-bar перекрол бы внутреннюю тень. */
   border-bottom: 6px solid var(--tab-active-bg);
+  /* Верхние углы скруглены и у самой шапки. .app-shell уже делает это через
+     overflow: hidden, но если клиппинг где-то не сработает (прозрачное окно на
+     Linux), именно этот фон дал бы белый квадрат в углу окна. */
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
   flex-shrink: 0; /* Шапка не сжимается, когда контент под ней прокручивается */
   background: var(--tabs-bg); /* тот же фон, что у полосы вкладок — строка целиком одноцветная */
   color: var(--tab-inactive-text);
@@ -22,10 +26,17 @@
 .title-bar-controls {
   display: flex;
   align-items: stretch;
+  /* Запас между стрелками прокрутки и кнопками окна. Полоса вкладок тянется на
+     всё свободное место (flex: 1 1 auto), поэтому «сдвинуть стрелки правее»
+     делается именно здесь: уменьшаешь этот заступ — стрелки уезжают вправо на
+     столько же пикселей, а зазор между самими стрелками не меняется.
+     Было 16, стало 6 — стрелки сместились на 10px вправо. */
+  margin-left: 6px;
   -webkit-app-region: no-drag; /* Кнопки нельзя использовать для перетаскивания */
 }
 
 .control-btn {
+  position: relative; /* нужно для пластины под значком */
   width: 46px;
   height: auto; /* Равняется высоте .title-bar через align-items: stretch */
   display: flex;
@@ -33,22 +44,45 @@
   justify-content: center;
   background: transparent;
   border: none;
-  /* Значки нарисованы как currentColor, поэтому цвет иконок = эта строка */
-  color: var(--tab-active-text);
+  /* Как у вкладок: в покое значок тусклый, под курсором светлеет. Значки
+     нарисованы currentColor, поэтому цвет задаётся здесь, а не в svg. */
+  color: var(--tab-inactive-text);
   cursor: pointer;
-  transition: background 0.1s ease;
+  transition: color 0.15s ease;
   padding: 0;
 }
 
-.control-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+/* Плашка под значком — та же механика, что у проектов: тот же цвет
+   --tab-inactive-hover, тот же радиус --tab-radius и тот же отступ --tab-hl от
+   краёв клетки. Отдельным слоем, потому что background кнопки был бы
+   прямоугольником на всю ширину. */
+.control-btn::before {
+  content: "";
+  position: absolute;
+  inset: var(--tab-hl);
+  border-radius: var(--tab-radius);
+  background: transparent;
+  transition: background 0.15s ease;
 }
 
-/* Кнопка закрытия краснеет при наведении (стиль Windows) */
-.close-btn:hover {
-  background: var(--close-hover);
-  color: #ffffff;
+/* Значок обязан быть поверх пластины: absolutely позиционированный ::before
+   рисуется выше обычного содержимого. Тот же приём, что .tab > * в полосе. */
+.control-btn > svg {
+  position: relative;
+  z-index: 1;
 }
+
+.control-btn:hover {
+  color: var(--tab-active-text);
+}
+
+.control-btn:hover::before {
+  background: var(--tab-inactive-hover);
+}
+
+/* Красный ховер кнопки закрытия снят — теперь у всех трёх он одинаковый.
+   Вернёшь стиль Windows этой строкой:
+   .close-btn:hover::before { background: var(--close-hover); } */
 
 /* Убираем стандартную обводку при клике */
 .control-btn:focus {

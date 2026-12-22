@@ -5,12 +5,23 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Углы всего приложения — тот же --tab-radius, что у плашек вкладок
+     (объявлен в :root у ProjectTabs.css). overflow: hidden уже стоит выше,
+     поэтому он и обрезает дочерние блоки по этому скруглению.
+     Свой фон обязателен: окно в Electron прозрачное (electron/main.js,
+     transparent: true), и без фона под скруглением был бы рабочий стол. */
+  border-radius: var(--tab-radius);
+  background: var(--page-bg);
 }
 
 /* Внутренний div забирает всё оставшееся место и прокручивается сам */
 .app-body {
   flex: 1;
   overflow: auto;
+  /* Нижние углы скруглены и у самого блока: overflow: auto обрезает белую
+     .content по этому радиусу, поэтому даже если клиппинг .app-shell где-то
+     не сработает, в углах окна останется скругление, а не белый квадрат. */
+  border-radius: 0 0 var(--tab-radius) var(--tab-radius);
 }
 
 /* ------ КОНТЕНТ СТРАНИЦЫ ПРОЕКТА -------------------------------------------- */

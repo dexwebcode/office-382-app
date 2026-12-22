@@ -21,13 +21,21 @@ html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
+  /* Обязательно для всех трёх, и прежде всего для html: фон окна в Chromium
+     берётся от корневого элемента, и если его не обнулить, подложка остаётся
+     белой — тогда в скруглённых углах видно белый угол, а не рабочий стол,
+     даже при transparent: true у BrowserWindow. */
+  background: transparent;
 }
 
 body {
   font-family: var(--font);
   font-size: 13px;
   color: var(--text);
-  background: var(--bg);
+  /* Прозрачно, а не var(--bg): окно Electron объявлено transparent, и именно
+     фон body проступал бы в четырех углах вместо скругления. --bg остаётся
+     доступен панелям, которые ссылаются на него напрямую. */
+  background: transparent;
   overflow: hidden;
 }
 
