@@ -1,3 +1,5 @@
+@import "./fonts.css";
+
 :root {
   --bg: #e8e8e8;
   --panel: #f4f4f4;
@@ -10,7 +12,7 @@
   --danger: #c00000;
   --sel: #ffb347;
   --radius: 10px;
-  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font: "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
