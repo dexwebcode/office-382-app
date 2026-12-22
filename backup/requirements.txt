@@ -1,0 +1,6 @@
+customtkinter
+CTkMessagebox
+matplotlib
+numpy
+scipy
+openpyxl
