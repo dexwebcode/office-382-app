@@ -1,15 +1,17 @@
+// ------ ИМПОРТЫ ---------------------------------------------------------------
 import { Project } from "../api";
 
+// ------ КОНФИГУРАЦИЯ ----------------------------------------------------------
 const API_URL = 'http://localhost:5001';
 
-// 1. Получить все проекты
+// ------ GET: ПОЛУЧИТЬ ВСЕ ПРОЕКТЫ ---------------------------------------------
 export const fetchProjects = async (): Promise<Project[]> => {
   const response = await fetch(`${API_URL}/projects`);
   if (!response.ok) throw new Error('Ошибка сети');
   return response.json();
 };
 
-// 2. Создать новый проект
+// ------ POST: СОЗДАТЬ НОВЫЙ ПРОЕКТ --------------------------------------------
 export const createProject = async (name: string): Promise<Project> => {
   const response = await fetch(`${API_URL}/projects`, {
     method: 'POST',
@@ -20,7 +22,7 @@ export const createProject = async (name: string): Promise<Project> => {
   return response.json();
 };
 
-// 3. Удалить проект
+// ------ DELETE: УДАЛИТЬ ПРОЕКТ ------------------------------------------------
 export const deleteProjectApi = async (id: number): Promise<void> => {
   const response = await fetch(`${API_URL}/projects/${id}`, {
     method: 'DELETE',
