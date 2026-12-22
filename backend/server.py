@@ -6,7 +6,9 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-DB_FILE = "database.json"
+# Ищем базу не там, откуда запустили команду, а рядом с этим файлом.
+# Иначе сервер бы открыл старую базу в корне или создал новую пустую.
+DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "database.json")
 
 # Загрузка данных из файла
 def load_projects():
