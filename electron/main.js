@@ -17,6 +17,12 @@ function createWindow() {
     minWidth: 800,
     minHeight: 600,
     frame: false, // Убираем стандартные рамки и заголовок ОС
+    // Прозрачное окно нужно, чтобы CSS-скругление .app-shell реально срезало
+    // углы: без этого окно остаётся прямоугольным, и вместо скругления видно
+    // уголок фона. Если на этом компьютере выходит чёрное окно вместо стола
+    // просвечивать — композит не тянет прозрачность, убери обе строки.
+    transparent: true,
+    backgroundColor: '#00000000',
     show: false,  // Показываем окно только после полной загрузки
     webPreferences: {
       nodeIntegration: true,
@@ -30,7 +36,11 @@ function createWindow() {
   // Загрузка контента
   if (process.env.NODE_ENV === 'development') {
     mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools(); // Открываем DevTools в режиме разработки
+    // DevTools открываются только по запросу — при обычном запуске они мешают.
+    // Нужны: DEVTOOLS=1 npm run electron:dev
+    if (process.env.DEVTOOLS === '1') {
+      mainWindow.webContents.openDevTools();
+    }
   } else {
     mainWindow.loadFile(join(__dirname, '../dist/index.html'));
   }
