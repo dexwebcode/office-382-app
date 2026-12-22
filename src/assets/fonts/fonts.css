@@ -1,14 +1,15 @@
 /* Montserrat — переменный шрифт (weight 100–900) из Google Fonts.
-   Файлы лежат в src/assets/fonts, а не подключаются с fonts.googleapis.com:
-   приложение работает в Electron без интернета. Vite сам положит их в
-   dist/assets при сборке.
+   Этот CSS лежит в той же папке, что и woff2-файлы (src/assets/fonts), поэтому
+   url() короткие: Vite считает их относительно самого CSS, а не от корня
+   проекта. С fonts.googleapis.com шрифт не связан — приложение работает в
+   Electron без интернета, и при сборке Vite сам кладёт файлы в dist/assets.
    Google отдаёт гарнитуру по подмножествам (unicode-range) — нужны четыре:
    latin, latin-ext, cyrillic, cyrillic-ext. */
 
 /* latin */
 @font-face {
   font-family: "Montserrat";
-  src: url("./assets/fonts/Montserrat-Variable-latin.woff2") format("woff2");
+  src: url("./Montserrat-Variable-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -18,7 +19,7 @@
 /* latin-ext */
 @font-face {
   font-family: "Montserrat";
-  src: url("./assets/fonts/Montserrat-Variable-latin-ext.woff2") format("woff2");
+  src: url("./Montserrat-Variable-latin-ext.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -28,7 +29,7 @@
 /* cyrillic */
 @font-face {
   font-family: "Montserrat";
-  src: url("./assets/fonts/Montserrat-Variable-cyrillic.woff2") format("woff2");
+  src: url("./Montserrat-Variable-cyrillic.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -38,7 +39,7 @@
 /* cyrillic-ext */
 @font-face {
   font-family: "Montserrat";
-  src: url("./assets/fonts/Montserrat-Variable-cyrillic-ext.woff2") format("woff2");
+  src: url("./Montserrat-Variable-cyrillic-ext.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
