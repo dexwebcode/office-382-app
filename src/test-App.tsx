@@ -5,6 +5,9 @@ import { Project } from './services/api/api.ts';
 import { createProject, deleteProjectApi, fetchProjects } from './services/api/components/projects.ts';
 import './test-App.css';
 
+// Потолок числа проектов: дальше полоса вкладок перестаёт вмещать их целиком.
+const MAX_PROJECTS = 25;
+
 export default function App() {
   // ------ СОСТОЯНИЯ (ОБЩИЕ ДЛЯ ШАПКИ И СТРАНИЦЫ) -------------------------------
   // Список проектов лежит здесь, а не в ProjectTabs: вкладки стоят в шапке окна,
@@ -32,6 +35,9 @@ export default function App() {
 
   // ------ ДОБАВЛЕНИЕ НОВОГО ПРОЕКТА --------------------------------------------
   const handleAddProject = async () => {
+    // 25-й — последний: проверка и в обработчике, и в кнопке (она тухнет), чтобы
+    // лимит нельзя было обойти клавиатурой
+    if (projects.length >= MAX_PROJECTS) return;
     try {
       const newName = `Проект ${projects.length + 1}`;
       const newProject = await createProject(newName);
@@ -46,10 +52,15 @@ export default function App() {
   const handleDeleteProject = async (id: number) => {
     try {
       await deleteProjectApi(id);
+      // Позиция удаляемого в СТАРОМ списке: после filter() на этом же индексе
+      // стоит следующий проект, а на индекс левее — предыдущий.
+      const index = projects.findIndex(p => p.id === id);
       const updated = projects.filter(p => p.id !== id);
       setProjects(updated);
       if (activeId === id) {
-        setActiveId(updated.length > 0 ? updated[0].id : null);
+        // Следующий, если он был; иначе предыдущий; иначе списка нет.
+        const next = updated[index] ?? updated[index - 1] ?? null;
+        setActiveId(next ? next.id : null);
       }
     } catch (err) {
       console.error('Не удалось удалить проект:', err);
@@ -68,6 +79,7 @@ export default function App() {
           activeId={activeId}
           onSelect={setActiveId}
           onAdd={handleAddProject}
+          canAdd={projects.length < MAX_PROJECTS}
         />
       </TitleBar>
 
