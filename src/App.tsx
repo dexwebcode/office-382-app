@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
-// ------ МОДУЛЬ ПАНЕЛИ ВКЛАДОК С ПРОЕКТАМИ ------------------------------------
+// ------ модуль панели вкладок с проектами ------------------------------------
 import ProjectTabs from './components/ProjectTabs/ProjectTabs';
 
-// ------ МОДУЛЬ ЗАГРУЗКИ ДАННЫХ ПРИ СТАРТЕ ------------------------------------
+// ------ модуль загрузки данных при старте ------------------------------------
 import { bootstrapProjects } from './services/state/bootstrap';
 import { useApp } from './services/state/store';
 
@@ -11,20 +11,20 @@ import { useApp } from './services/state/store';
 // ?
 import TitleBar from './components/TitleBar/TitleBar';
 
-// ------ CSS ------------------------------------------------------------------
+// ------ css ------------------------------------------------------------------
 import './App.css';
 
 export default function App() {
 
-  // ------ СОСТОЯНИЕ ИЗ store -------------------------------------------------
+  // ------ состояние из store -------------------------------------------------
   const loading = useApp((s) => s.projectsLoading);
 
   const activeProject = useApp((s) => s.projects.find((p) => p.id === s.activeProjectId));
 
-  // ------ ЗАГРУЗКА ДАННЫХ ПРИ СТАРТЕ ----------------------------------------
+  // ------ загрузка данных при старте ----------------------------------------
   useEffect(() => { void bootstrapProjects(); }, []);
 
-  // ------ РЕНДЕРИНГ ---------------------------------------------------------
+  // ------ рендеринг ---------------------------------------------------------
   return (
     <div className="app-shell">
       <TitleBar>
