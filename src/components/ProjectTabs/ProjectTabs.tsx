@@ -6,6 +6,8 @@ type ProjectTabsProps = {
   activeId: number | null;
   onSelect: (id: number) => void;
   onAdd: () => void;
+  // Удаление — только у открытой вкладки, крестиком в её правом углу
+  onDelete: (id: number) => void;
   // false, когда упёрлись в потолок проектов — кнопка «+» гаснет
   canAdd: boolean;
 };
@@ -30,7 +32,7 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
 // окном. Активная держит полный размер --tab-open, остальные сжимаются сами,
 // когда места перестаёт хватать (размеры живут в CSS). Стрелки не листают, а
 // выбирают соседний проект — по одной вкладке за нажатие, в обе стороны.
-export default function ProjectTabs({ projects, activeId, onSelect, onAdd, canAdd }: ProjectTabsProps) {
+export default function ProjectTabs({ projects, activeId, onSelect, onAdd, onDelete, canAdd }: ProjectTabsProps) {
   const activeIndex = projects.findIndex((project) => project.id === activeId);
 
   // Горит только та стрелка, за которой реально есть проект
@@ -70,6 +72,35 @@ export default function ProjectTabs({ projects, activeId, onSelect, onAdd, canAd
             onClick={() => onSelect(project.id)}
           >
             <span className="tab-title">{project.name}</span>
+            {/* Крестик появляется ТОЛЬКО у открытой вкладки: удалять можно то,
+                что смотришь, а свёрнутые вкладки остаются чистой ручкой выбора.
+                Это span, а не <button>: сама вкладка — уже кнопка, вложенные
+                кнопки в HTML запрещены. stopPropagation нужен, чтобы клик не
+                дошёл до вкладки и она не «переоткрылась» перед удалением. */}
+            {activeId === project.id && (
+              <span
+                className="tab-close"
+                role="button"
+                tabIndex={0}
+                title="Удалить проект"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(project.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  onDelete(project.id);
+                }}
+              >
+                {/* Крестик — inline-svg, как у кнопок окна: у символа «×»
+                    толщину не задать, а штрих в 2px обрезался бы краем viewBox,
+                    поэтому концы отведены на 3px от границ. */}
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M3 3l6 6M9 3L3 9" strokeLinecap="round" />
+                </svg>
+              </span>
+            )}
           </button>
         ))}
       </div>
