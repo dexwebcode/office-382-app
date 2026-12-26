@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useApp, wirePersistence } from "./services/state/store";
 import { loadFromStorage, createDatabase, saveToStorage } from "./db/persistence";
-import { applyHolidaysFromSettings } from "./services/state/commands";
+import { applyHolidaysFromSettings } from "./services/state/commands/shared";
 import { Toolbar, ProjectSwitcher } from "./components/Toolbar";
 import { PlanBar } from "./components/PlanBar";
 import { TileFlow } from "./components/tiles/TileFlow";
