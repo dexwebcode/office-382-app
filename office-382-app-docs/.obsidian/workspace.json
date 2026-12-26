@@ -4,17 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "12cc60bb38b04edf",
+        "id": "672591726a931834",
         "type": "tabs",
         "children": [
           {
-            "id": "60356415979d4e21",
+            "id": "3cdef46919ec9428",
             "type": "leaf",
             "state": {
-              "type": "empty",
+              "type": "graph",
               "state": {},
-              "icon": "lucide-file",
-              "title": "Новая вкладка"
+              "icon": "lucide-git-fork",
+              "title": "Граф"
             }
           }
         ]
@@ -181,8 +181,9 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "60356415979d4e21",
+  "active": "3cdef46919ec9428",
   "lastOpenFiles": [
+    "Возможности и сервисы.md",
     "office-382-app.md"
   ]
 }

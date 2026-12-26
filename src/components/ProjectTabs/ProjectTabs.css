@@ -42,8 +42,9 @@ body {
      ProjectTabs.tsx: по нему считается, сколько вкладок влезает. */
   --tab-open: 220px;
   /* Системный шрифт — запасной стек для вкладок: поставь его в font-family
-     у .tab, если захочешь отказ от загруженного Montserrat. Сейчас в .tab
-     стоит var(--font), то есть Montserrat. */
+     у .tab, если захочешь отказаться от локальных шрифтов. var(--font) сейчас
+     = "Montserrat", Inter, ..., и этот стек отличается тем, что зовёт шрифт
+     ОС (system-ui → Segoe UI на Windows) вместо обоих загруженных. */
   --font-system: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -187,8 +188,9 @@ body {
   color: var(--tab-inactive-text);
   font: inherit;
   /* Стоит ПОСЛЕ font: inherit — этот сброс обнуляет и семейство. var(--font)
-     объявлен в app.css:15 (Montserrat, лежит локально в src/assets/fonts);
-     назад на системный — заменить на var(--font-system). */
+     объявлен в app.css:15 ("Montserrat", Inter, ...): оба лежат локально в
+     src/assets/fonts, поэтому Montserrat рисуется и без интернета; менять
+     порядок семейств — одна строка там же. */
   font-family: var(--font);
   font-size: 14px;    /* дробный кегль браузер принимает; один для всех вкладок — иначе буквы скачут */
   cursor: pointer;
@@ -471,7 +473,7 @@ body {
 
 .content-head h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--fs-head);
   font-weight: 500;
 }
 
@@ -502,7 +504,7 @@ body {
   border: 1px solid #dadce0;
   border-radius: 8px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-base);
   min-width: 220px;
   color: var(--page-text);
 }
@@ -521,7 +523,7 @@ body {
   background: var(--google-blue);
   color: #ffffff;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-btn);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -537,7 +539,7 @@ body {
   background: #ffffff;
   color: var(--google-red);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-btn);
   cursor: pointer;
   transition: background 0.15s ease;
 }

@@ -12,7 +12,10 @@
   --danger: #c00000;
   --sel: #ffb347;
   --radius: 10px;
-  --font: "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font: Inter;
+  --fs-base: 14px;
+  --fs-btn: 12px;
+  --fs-head: 16px;
 }
 
 * { box-sizing: border-box; }
@@ -30,7 +33,7 @@ html, body, #root {
 
 body {
   font-family: var(--font);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--text);
   /* Прозрачно, а не var(--bg): окно Electron объявлено transparent, и именно
      фон body проступал бы в четырех углах вместо скругления. --bg остаётся
@@ -39,9 +42,16 @@ body {
   overflow: hidden;
 }
 
-button, input, select, textarea {
+button {
   font-family: var(--font);
-  font-size: 13px;
+  font-size: var(--fs-btn);
+  color: var(--text);
+}
+
+/* Поля не в кнопечном ряду: в них печатают, поэтому базовый кегль. */
+input, select, textarea {
+  font-family: var(--font);
+  font-size: var(--fs-base);
   color: var(--text);
 }
 
@@ -175,7 +185,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 /* ----------------------------------------------------------- план-бар */
 .plan-bar { padding: 6px 8px 4px; border-bottom: 1px solid var(--border); }
 .plan-bar .head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
-.plan-bar .title { font-weight: 700; }
+.plan-bar .title { font-weight: 700; font-size: var(--fs-head); }
 .plan-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .plan-row label { font-size: 12px; color: var(--muted); }
 .plan-row input[type="number"] { width: 52px; }
@@ -188,6 +198,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 .batch-head {
   padding: 4px 6px 2px;
   font-weight: 700;
+  font-size: var(--fs-head);
   color: #333;
   cursor: pointer;
   display: flex;
@@ -249,7 +260,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
   font-weight: 600;
 }
 .table-tabs button.active { background: var(--accent); }
-.table-title { padding: 2px 10px; font-weight: 700; }
+.table-title { padding: 2px 10px; font-weight: 700; font-size: var(--fs-head); }
 .table-scroll { flex: 1; overflow: auto; margin: 0 8px 8px; border: 1px solid var(--accent-dark); border-radius: 6px; background: #fff; }
 table.data { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
 table.data th {
@@ -355,7 +366,7 @@ table.data td.locked { cursor: default; }
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--fs-head);
 }
 .modal .modal-head .close { margin-left: auto; cursor: pointer; border: none; background: none; font-size: 16px; }
 .modal .modal-body { padding: 12px; overflow: auto; flex: 1; }
