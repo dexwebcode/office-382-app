@@ -14,7 +14,7 @@ const getIpcRenderer = () => {
 };
 
 type TitleBarProps = {
-  // Полоса вкладок приходит сюда из test-App.tsx: шапка окна про проекты ничего не знает
+  // Полоса вкладок приходит сюда из App.tsx: шапка окна про проекты ничего не знает
   children?: ReactNode;
 };
 

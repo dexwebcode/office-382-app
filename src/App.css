@@ -12,7 +12,7 @@
   --danger: #c00000;
   --sel: #ffb347;
   --radius: 10px;
-  --font: Inter;
+  --font: Inter, Arial;
   --fs-base: 14px;
   --fs-btn: 12px;
   --fs-head: 16px;
@@ -86,6 +86,45 @@ input[type="text"], input[type="number"], input[type="password"], select, textar
 input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 
 /* ------------------------------------------------------------ макет */
+
+/* ------ КАРКАС ОКНА ---------------------------------------------------------
+   Эти три правила жили в src/test-App.css вместе с разметкой страницы. Когда
+   test-App.tsx переехал в App.tsx, файл стилей был удалён, и классы остались
+   только в разметке: без .app-shell у окна Electron (transparent: true) нет ни
+   фона, ни колонки «шапка + тело», ни скругления углов — экран выглядит пустым.
+   Цвета --page-bg / --page-text и радиус --tab-radius объявлены в :root у
+   ProjectTabs.css. */
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tab-radius);
+  background: var(--page-bg);
+}
+
+/* Внутренний div забирает всё оставшееся место и прокручивается сам. Нижние
+   углы скруглены и у него: overflow: auto обрезает белую .content по радиусу,
+   поэтому в углах окна остаётся скругление, даже если клиппинг .app-shell где-то
+   не сработает. */
+.app-body {
+  flex: 1;
+  overflow: auto;
+  border-radius: 0 0 var(--tab-radius) var(--tab-radius);
+}
+
+/* Белая страница выбранного проекта. */
+.content {
+  flex: 1;
+  background: var(--page-bg);
+  color: var(--page-text);
+  padding: 28px 32px;
+}
+
+@media (max-width: 600px) {
+  .content { padding: 20px 16px; }
+}
+
 .app {
   display: flex;
   flex-direction: column;
