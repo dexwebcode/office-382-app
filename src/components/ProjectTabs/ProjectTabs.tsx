@@ -1,16 +1,6 @@
-import { Project } from '../../services/api/api.ts';
+import { useApp } from '../../services/state/store';
+import { addProject, removeProject, MAX_PROJECTS } from '../../services/state/commands/projects';
 import './ProjectTabs.css';
-
-type ProjectTabsProps = {
-  projects: Project[];
-  activeId: number | null;
-  onSelect: (id: number) => void;
-  onAdd: () => void;
-  // Удаление — только у открытой вкладки, крестиком в её правом углу
-  onDelete: (id: number) => void;
-  // false, когда упёрлись в потолок проектов — кнопка «+» гаснет
-  canAdd: boolean;
-};
 
 // Значок стрелки — inline-svg, а не символ «›»: у символа нельзя задать
 // толщину, а угол рисуется по центру линии, поэтому его концы отведены от края
@@ -32,7 +22,18 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
 // окном. Активная держит полный размер --tab-open, остальные сжимаются сами,
 // когда места перестаёт хватать (размеры живут в CSS). Стрелки не листают, а
 // выбирают соседний проект — по одной вкладке за нажатие, в обе стороны.
-export default function ProjectTabs({ projects, activeId, onSelect, onAdd, onDelete, canAdd }: ProjectTabsProps) {
+export default function ProjectTabs() {
+  // Компонент сам читает стор и сам зовёт команды — App не знает ни про список
+  // проектов, ни про лимит. Селекторы возвращают ссылки стора, поэтому лишний
+  // рендер не появляется. onSelect — это setActiveProjectId: он принимает
+  // number | null, вызов с number подходит.
+  const projects = useApp((s) => s.projects);
+  const activeId = useApp((s) => s.activeProjectId);
+  const onSelect = useApp((s) => s.setActiveProjectId);
+  const canAdd = projects.length < MAX_PROJECTS;
+  const onAdd = () => { void addProject(); };
+  const onDelete = (id: number) => { void removeProject(id); };
+
   const activeIndex = projects.findIndex((project) => project.id === activeId);
 
   // Горит только та стрелка, за которой реально есть проект
