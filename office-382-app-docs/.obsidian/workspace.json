@@ -4,11 +4,28 @@
     "type": "split",
     "children": [
       {
-        "id": "672591726a931834",
+        "id": "7505ef6a3331768b",
         "type": "tabs",
         "children": [
           {
-            "id": "3cdef46919ec9428",
+            "id": "7406d0645e2728aa",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "office-382-app.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "office-382-app"
+            }
+          },
+          {
+            "id": "02c561a8fbe18aa3",
             "type": "leaf",
             "state": {
               "type": "graph",
@@ -17,7 +34,8 @@
               "title": "Граф"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -181,9 +199,16 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "3cdef46919ec9428",
+  "active": "02c561a8fbe18aa3",
   "lastOpenFiles": [
-    "Возможности и сервисы.md",
-    "office-382-app.md"
+    "backup.md",
+    "office-382-app.md",
+    "Admin панель.md",
+    "Панель инструментов.md",
+    "User панель.md",
+    "Создание проектов.md",
+    "Удаление.md",
+    "Открытие полной таблицы.md",
+    "Возможности и сервисы.md"
   ]
 }
