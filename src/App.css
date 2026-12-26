@@ -1,3 +1,5 @@
+@import "./assets/fonts/fonts.css";
+
 :root {
   --bg: #e8e8e8;
   --panel: #f4f4f4;
@@ -10,7 +12,10 @@
   --danger: #c00000;
   --sel: #ffb347;
   --radius: 10px;
-  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font: Inter, Arial;
+  --fs-base: 14px;
+  --fs-btn: 12px;
+  --fs-head: 16px;
 }
 
 * { box-sizing: border-box; }
@@ -19,19 +24,34 @@ html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
+  /* Обязательно для всех трёх, и прежде всего для html: фон окна в Chromium
+     берётся от корневого элемента, и если его не обнулить, подложка остаётся
+     белой — тогда в скруглённых углах видно белый угол, а не рабочий стол,
+     даже при transparent: true у BrowserWindow. */
+  background: transparent;
 }
 
 body {
   font-family: var(--font);
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--text);
-  background: var(--bg);
+  /* Прозрачно, а не var(--bg): окно Electron объявлено transparent, и именно
+     фон body проступал бы в четырех углах вместо скругления. --bg остаётся
+     доступен панелям, которые ссылаются на него напрямую. */
+  background: transparent;
   overflow: hidden;
 }
 
-button, input, select, textarea {
+button {
   font-family: var(--font);
-  font-size: 13px;
+  font-size: var(--fs-btn);
+  color: var(--text);
+}
+
+/* Поля не в кнопечном ряду: в них печатают, поэтому базовый кегль. */
+input, select, textarea {
+  font-family: var(--font);
+  font-size: var(--fs-base);
   color: var(--text);
 }
 
@@ -66,6 +86,45 @@ input[type="text"], input[type="number"], input[type="password"], select, textar
 input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 
 /* ------------------------------------------------------------ макет */
+
+/* ------ каркас окна ---------------------------------------------------------
+   Эти три правила жили в src/test-App.css вместе с разметкой страницы. Когда
+   test-App.tsx переехал в App.tsx, файл стилей был удалён, и классы остались
+   только в разметке: без .app-shell у окна Electron (transparent: true) нет ни
+   фона, ни колонки «шапка + тело», ни скругления углов — экран выглядит пустым.
+   Цвета --page-bg / --page-text и радиус --tab-radius объявлены в :root у
+   ProjectTabs.css. */
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tab-radius);
+  background: var(--page-bg);
+}
+
+/* Внутренний div забирает всё оставшееся место и прокручивается сам. Нижние
+   углы скруглены и у него: overflow: auto обрезает белую .content по радиусу,
+   поэтому в углах окна остаётся скругление, даже если клиппинг .app-shell где-то
+   не сработает. */
+.app-body {
+  flex: 1;
+  overflow: auto;
+  border-radius: 0 0 var(--tab-radius) var(--tab-radius);
+}
+
+/* Белая страница выбранного проекта. */
+.content {
+  flex: 1;
+  background: var(--page-bg);
+  color: var(--page-text);
+  padding: 28px 32px;
+}
+
+@media (max-width: 600px) {
+  .content { padding: 20px 16px; }
+}
+
 .app {
   display: flex;
   flex-direction: column;
@@ -165,7 +224,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 /* ----------------------------------------------------------- план-бар */
 .plan-bar { padding: 6px 8px 4px; border-bottom: 1px solid var(--border); }
 .plan-bar .head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
-.plan-bar .title { font-weight: 700; }
+.plan-bar .title { font-weight: 700; font-size: var(--fs-head); }
 .plan-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .plan-row label { font-size: 12px; color: var(--muted); }
 .plan-row input[type="number"] { width: 52px; }
@@ -178,6 +237,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
 .batch-head {
   padding: 4px 6px 2px;
   font-weight: 700;
+  font-size: var(--fs-head);
   color: #333;
   cursor: pointer;
   display: flex;
@@ -239,7 +299,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-dark); }
   font-weight: 600;
 }
 .table-tabs button.active { background: var(--accent); }
-.table-title { padding: 2px 10px; font-weight: 700; }
+.table-title { padding: 2px 10px; font-weight: 700; font-size: var(--fs-head); }
 .table-scroll { flex: 1; overflow: auto; margin: 0 8px 8px; border: 1px solid var(--accent-dark); border-radius: 6px; background: #fff; }
 table.data { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
 table.data th {
@@ -345,7 +405,7 @@ table.data td.locked { cursor: default; }
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--fs-head);
 }
 .modal .modal-head .close { margin-left: auto; cursor: pointer; border: none; background: none; font-size: 16px; }
 .modal .modal-body { padding: 12px; overflow: auto; flex: 1; }

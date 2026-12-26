@@ -2,10 +2,10 @@
 
 import type { MenuItem } from "../state/store";
 import { useApp, requestPassword } from "../state/store";
-import { choices, clean, forward } from "../core/lifecycle";
-import { PLAN } from "../core/consts";
-import { addDays, dayLabel, fmtDt } from "../core/datetime";
-import { commands } from "../state/commands";
+import { choices, clean, forward } from "../../core/lifecycle";
+import { PLAN } from "../../core/consts";
+import { addDays, dayLabel, fmtDt } from "../../core/datetime";
+import { commands } from "./commands/commands";
 
 function db() {
   return useApp.getState().db!;

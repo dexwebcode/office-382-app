@@ -1,8 +1,9 @@
 // Глобальное состояние приложения (zustand).
 
 import { create } from "zustand";
-import type { Database } from "../db/database";
-import { saveToStorage } from "../db/persistence";
+import type { Database } from "../../db/database";
+import { saveToStorage } from "../../db/persistence";
+import type { Project } from "../api/api";
 
 export const ALL = "Все";
 
@@ -55,6 +56,11 @@ interface AppState {
   menu: { x: number; y: number; kind: "item" | "plan" | "area" | "batch"; itemId: number | null; extra?: MenuItem[] } | null;
   toast: string | null;
 
+  // ------ ПРОЕКТЫ (бывшие useState из App) -------------------------------------
+  projects: Project[];
+  activeProjectId: number | null;
+  projectsLoading: boolean;
+
   init: (db: Database) => void;
   setDb: (db: Database) => void;
   refresh: () => void;
@@ -71,6 +77,11 @@ interface AppState {
   closeMenu: () => void;
   showToast: (text: string) => void;
   clearToast: () => void;
+
+  // ------ ПРОЕКТЫ: сеттеры ------------------------------------------------------
+  setProjects: (projects: Project[]) => void;
+  setActiveProjectId: (id: number | null) => void;
+  setProjectsLoading: (loading: boolean) => void;
 }
 
 export interface MenuItem {
@@ -99,6 +110,11 @@ export const useApp = create<AppState>((set, get) => ({
   menu: null,
   toast: null,
 
+  // ------ ПРОЕКТЫ ---------------------------------------------------------------
+  projects: [],
+  activeProjectId: null,
+  projectsLoading: true, // true на старте — App покажет «Загрузка...»
+
   init: (db) => {
     set({ db, ready: true, version: get().version + 1 });
   },
@@ -122,6 +138,11 @@ export const useApp = create<AppState>((set, get) => ({
   closeMenu: () => set({ menu: null }),
   showToast: (text) => set({ toast: text }),
   clearToast: () => set({ toast: null }),
+
+  // ------ ПРОЕКТЫ: сеттеры ------------------------------------------------------
+  setProjects: (projects) => set({ projects }),
+  setActiveProjectId: (activeProjectId) => set({ activeProjectId }),
+  setProjectsLoading: (projectsLoading) => set({ projectsLoading }),
 }));
 
 /** Каждое изменение базы -> версия + автосохранение (с дебаунсом). Подключается один раз. */

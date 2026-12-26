@@ -1,0 +1,611 @@
+/* ------ СБРОС И БАЗА --------------------------------------------------------- */
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  /* Окно Electron прозрачное (electron/main.js), фон держит .app-shell —
+     иначе в скруглённых углах проступал бы белый прямоугольник окна. */
+  background: transparent;
+}
+
+/* ------ ПАЛИТРА CHROME -------------------------------------------------------- */
+:root {
+  --top-bar: #131210;
+  --tabs-bg: #131210;
+  --tab-inactive-bg: #131210;
+  --tab-inactive-hover: #35363a;
+  --tab-inactive-text: #9aa0a6;
+  --tab-active-bg: #2e2f31;
+  --tab-active-text: #e8eaed;
+  --tab-divider: #5f6368;
+  --focus-blue: #8ab4f8;
+  --google-blue: #1a73e8;
+  --google-red: #d93025;
+  --page-bg: #ffffff;
+  --page-text: #131210;
+  --foot: 0px; /* радиус "ножки" вкладки; 0 = вкладки идут вплотную */
+  --tab-hl: 6px; /* отступ плашки вкладки: со всех сторон у невыбранной и сверху у выбранной */
+  --tab-radius: 9px; /* скругление плашки вкладки — одинаковое для наведения и выбранной */
+  /* Ширина свёрнутой вкладки. Активная растягивается на всё свободное место
+     (flex у .tab.active), остальные держат этот размер — получается гармошка.
+     То же число продублировано как TAB_FOLDED в ProjectTabs.tsx: по нему
+     считают, сколько вкладок влезает в полосу. */
+  --tab-folded: 90px;
+  /* Размер раскрытой вкладки — не «до конца полосы», а ровно этот. Свободное
+     место справа остаётся фоном полосы. Пару к нему держит TAB_OPEN в
+     ProjectTabs.tsx: по нему считается, сколько вкладок влезает. */
+  --tab-open: 220px;
+  /* Системный шрифт — запасной стек для вкладок: поставь его в font-family
+     у .tab, если захочешь отказаться от локальных шрифтов. var(--font) сейчас
+     = "Montserrat", Inter, ..., и этот стек отличается тем, что зовёт шрифт
+     ОС (system-ui → Segoe UI на Windows) вместо обоих загруженных. */
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.chrome {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------ ПОЛОСА ВКЛАДОК --------------------------------------------------------- */
+/* Стоит внутри .title-bar и занимает всё её место кроме кнопок окна.
+   Фон полоса красит сама, поэтому пустой участок справа от вкладок остаётся
+   зоной перетаскивания окна — как в Chrome. */
+.tabs-bar {
+  flex: 1 1 auto;
+  min-width: 0;         /* иначе полоса не даст сжаться и вытолкнет кнопки */
+  display: flex;
+  align-items: stretch; /* вкладка = вся высота строки шапки, текст по её середине */
+  background: var(--tabs-bg);
+  /* Слева запас ровно в --tab-radius: полоса режет содержимое по границе
+     padding box (overflow: hidden), и без этого левого отступа наружная дуга
+     первой вкладки (.tab.active::after) обрезалась целиком. Справа 6px — из-за
+     них у дуги последней вкладки отрезано 3px; если это видно, поставь и сюда
+     var(--tab-radius). */
+  padding: 0 6px 0 var(--tab-radius);
+  /* Полоса не скроллится: ProjectTabs.tsx показывает за раз ровно столько
+     вкладок, сколько влезает целиком. hidden — страховка на случай, если шрифт
+     или иконка окажутся шире расчётных 90px. */
+  overflow: hidden;
+  position: relative;    /* от полосы считаются плашка вкладки и её дуги */
+  /* На случай, если overflow вернут: полосы прокрутки нет, листают стрелки. */
+  scrollbar-width: none;
+}
+
+.tabs-bar::-webkit-scrollbar { display: none; }
+
+/* ------ СТРЕЛКИ ПРОКРУТКИ ВКЛАДОК -------------------------------------------- */
+/* Появляется каждая только тогда, когда в свою сторону есть что показывать
+   (состояние arrows в ProjectTabs.tsx), и стоят они ВНЕ .tabs-bar: внутри
+   полосы уехали бы вместе с вкладками. Значок — inline-svg со штрихом 2px, а не
+   символ «›»: у символа толщину не задать (font-weight его почти не утолщает). */
+.tabs-arrow {
+  flex: 0 0 22px;
+  align-self: center;     /* шапка (.title-bar) тянет детей на всю высоту */
+  width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tab-inactive-text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  -webkit-app-region: no-drag; /* без этого в Electron по ней не кликнуть */
+}
+
+.tabs-arrow svg { display: block; }
+
+.tabs-arrow:hover:not(:disabled) {
+  background: var(--tab-inactive-hover);
+  color: var(--tab-active-text);
+}
+
+/* Стрелки теперь статичные — не монтируются по условию, а тускнеют: ширина
+   полосы от этого не скачет, и число вкладок в ней не пересчитывается
+   на глазах. */
+.tabs-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tabs-arrow:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+/* ------ СЧЁТЧИК ПРОЕКТОВ ------------------------------------------------------ */
+/* Стоит сразу справа от «+». Показывает, сколько проектов всего в списке (не
+   сколько влезло в полосу): min-width держит коробку 22px даже под одной
+   цифрой, padding даёт место двухзначному. В покое видно только число —
+   прямоугольник проявляется под курсором.
+   tabular-nums — иначе при переходе 9 -> 10 цифра прыгает по ширине. */
+.tabs-count {
+  /* В покое — только цифра: коробка 22px с прозрачным фоном. Под курсором
+     включается background, размер при этом не меняется, поэтому число не
+     дёргается. */
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  align-self: center;   /* шапка (.title-bar) тянет детей на всю высоту */
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--tab-inactive-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  cursor: default;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tabs-count:hover {
+  background: var(--tab-inactive-hover);
+  color: var(--tab-active-text);
+}
+
+/* ------ ВКЛАДКА: равная ширина, сжимается/растёт как в Chrome ------------------ */
+.tab {
+  position: relative;
+  /* Гармошка без листания: неактивная вкладка начинается с --tab-folded (90px)
+     и УМЕЕТ сжиматься (flex-shrink 1), когда всех вкладок не хватает по ширине —
+     тогда они уменьшаются все сразу, пропорционально. Активная стоит на
+     --tab-open и не сжимается. min-width: 0 — реальный пол задаёт не он, а
+     горизонтальный padding вкладки (его сжать нельзя), поэтому у свёрнутых
+     padding уменьшен ниже. */
+  flex: 0 1 var(--tab-folded);
+  min-width: 0;
+  max-width: none;
+  /* высоты нет: вкладка тянется на всю строку шапки через align-items: stretch */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Центр надписи в строке 40px = 20 + padding-top/2. Сверху 0 — значит центр
+     снова 20px: ровно середина ячейки и середина плашки при наведении
+     (6…34px). У плашки выбранной вкладки (6…40px, центр 23px) надпись стоит
+     на 3px выше её середины. Отступ общий для всех вкладок — буквы не прыгают.
+     Слева и справа по 14px: крестик в правом углу выбранной вкладки стоит на
+     том же расстоянии от края, что и надпись у левого. Свёрнутые вкладки
+     перебивают это число ниже (padding: 0 8px). */
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  color: var(--tab-inactive-text);
+  font: inherit;
+  /* Стоит ПОСЛЕ font: inherit — этот сброс обнуляет и семейство. var(--font)
+     объявлен в app.css:15 ("Montserrat", Inter, ...): оба лежат локально в
+     src/assets/fonts, поэтому Montserrat рисуется и без интернета; менять
+     порядок семейств — одна строка там же. */
+  font-family: var(--font);
+  font-size: 14px;    /* дробный кегль браузер принимает; один для всех вкладок — иначе буквы скачут */
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease, flex 0.25s ease, padding 0.25s ease; /* свет + раскрытие гармошкой */
+  /* Шапка окна помечена как drag-зона; в Electron такой элемент не получает
+     клики, пока сам не попросит no-drag. Без этой строки вкладки перестанут
+     переключаться и окно начнёт таскаться вместо нажатия. */
+  -webkit-app-region: no-drag;
+}
+
+/* У свёрнутой вкладки горизонтальный отступ уменьшен до 8px вместо 14. Это
+   и есть её настоящий пол: коробку нельзя сделать уже, чем сумма padding'ов,
+   и при 34px на вкладку двадцать пятая уже не влезала — её и обрезало. С 16px
+   полосе хватает места, и все вкладки остаются одинаковыми, без подрезанной
+   последней. */
+.tab:not(.active) {
+  padding: 0 8px;
+}
+
+.tab > * { position: relative; z-index: 1; }
+
+/* Тело вкладки (фон рисуем псевдоэлементом, чтобы остались ::after для ножек) */
+.tab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--foot);
+  right: var(--foot);
+  background: var(--tab-inactive-bg);
+  border-radius: 8px 8px 0 0;
+  /* Только фон: появление и исчезновение подсветки — плавное изменение
+     яркости, геометрия при наведении не меняется (ни сжатия, ни роста). */
+  transition: background 0.15s ease;
+}
+
+.tab:hover { color: var(--tab-active-text); }
+
+/* Невыбранная вкладка носит свою плашку постоянно: отступ --tab-hl со всех
+   сторон и скругление --tab-radius. В покое она того же цвета, что полоса
+   (--tab-inactive-bg == --tabs-bg), поэтому её не видно, и наведение меняет
+   только яркость. Выбранная вкладка сюда не попадает — у неё тело на всю
+   ячейку со своим отступом сверху (см. .tab.active::before ниже). */
+.tab:not(.active)::before {
+  inset: var(--tab-hl);
+  border-radius: var(--tab-radius);
+}
+
+/* Подсветка при наведении: цвет из --tab-inactive-hover, плашка шире базовой —
+   на 2px слева и на 1px справа, расчёт зазоров внутри правила. */
+.tab:hover:not(.active)::before {
+  background: var(--tab-inactive-hover);
+  /* Плашка под курсором шире на 2px с каждой стороны: 6px превращаются в 4px,
+     поэтому расстояние от буквы до края подсветки было 2px (padding 8px минус
+     отступ плашки 6px), стало 4px. Двигаем именно плашку, а не padding: у
+     надписи отступ не меняется, значит буквы стоят на прежнем месте. */
+  left: calc(var(--tab-hl) - 2px);
+  /* Справа тот же ВИДИМЫЙ зазор, но считать его надо от разделителя, а не от
+     края ячейки: линия соседа шириной 3px лежит внутри этой ячейки
+     (right: 0 у ::after). Значит правый отступ = 3px линии + 4px зазора = 7px,
+     то есть --tab-hl + 1px. С прежними 4px справа оставался 1px, а слева 4px. */
+  right: calc(var(--tab-hl) + 1px);
+}
+
+/* Где линии справа нет — последняя вкладка и вкладка перед выбранной (её
+   линия скрыта правилом :has(+ .tab.active)) — отступ возвращается к 4px,
+   иначе подсветка оказалась бы уже, чем слева. */
+.tab:hover:not(.active):last-child::before,
+.tab:hover:not(.active):has(+ .tab.active)::before {
+  right: calc(var(--tab-hl) - 2px);
+}
+
+/* Граница между свёрнутыми вкладками: полупрозрачный прямоугольник со
+   скруглением на правом крае. Нужен потому, что при нехватке места вкладки
+   сжимаются впритык, и без метки их края сливаются в одно пятно.
+   :not(:last-child) — чтобы такая черта не висла после последней вкладки,
+   где соседний блок уже не вкладка. */
+.tab:not(.active):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--tab-divider);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Черта СПРАВА от свёрнутой вкладки прячется, если следом идёт выбранная:
+   у выбранной свои границы, и разделитель прилипал к её левому краю.
+   :has() выбирает именно соседку слева от активной — backwards-селектора в CSS
+   нет. Поддерживается Chromium 105+, у тебя Electron 28 = Chromium 120. */
+.tab:not(.active):has(+ .tab.active)::after {
+  display: none;
+}
+
+/* ------ АКТИВНАЯ ВКЛАДКА + ФИРМЕННЫЕ "НОЖКИ" ----------------------------------- */
+.tab.active {
+  color: var(--tab-active-text);
+  z-index: 2;
+  /* Раскрытая вкладка — свой фиксированный размер --tab-open, а не растяжка на
+     всю полосу: остальное место остаётся фоном. Переход между 90px и 220px
+     анимируется, потому что обе величины в flex-basis. */
+  flex: 0 0 var(--tab-open);
+}
+
+.tab.active::before,
+.tab.active:hover::before {
+  background: var(--tab-active-bg);
+  /* Сверху отступ --tab-hl, снизу плашка доведена до края строки — то есть
+     впритык к полосе выбранного проекта (border-bottom у .title-bar).
+     Слева и справа на всю ячейку (--foot: 0px). */
+  top: var(--tab-hl);
+  bottom: 0;
+  /* Сверху --tab-radius внутрь, снизу углы прямые — их скругление «наружу»
+     делает вогнутая дуга в .tab.active::after ниже. */
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+}
+
+/* Скругление низа выбранной вкладки наружу. border-radius умеет срезать угол
+   только внутрь, поэтому дуга рисуется отдельным слоем: две плитки
+   --tab-radius × --tab-radius поставлены СНАРУЖИ нижних углов плашки, круг
+   в них прозрачен, всё вне круга — цвет вкладки. Получается лепесток, который
+   растёт от боковой грани вниз-наружу и вливается в полосу (border-bottom у
+   .title-bar), а не откусывает угол. */
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--tab-radius));
+  right: calc(-1 * var(--tab-radius));
+  bottom: 0;                      /* тот же край, что у плашки и полосы */
+  height: var(--tab-radius);
+  background:
+    radial-gradient(circle at 0 0, transparent var(--tab-radius), var(--tab-active-bg) calc(var(--tab-radius) + 0.5px))
+      left bottom / var(--tab-radius) var(--tab-radius) no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--tab-radius), var(--tab-active-bg) calc(var(--tab-radius) + 0.5px))
+      right bottom / var(--tab-radius) var(--tab-radius) no-repeat;
+  pointer-events: none;
+}
+
+/* ------ РАЗДЕЛИТЕЛИ МЕЖДУ ВКЛАДКАМИ --------------------------------------------- */
+.tab-sep {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 16px;
+  align-self: center;
+  background: var(--tab-divider);
+  transition: opacity 0.15s ease;
+}
+
+/* Разделитель прячется рядом с активной или наведённой вкладкой — как в Chrome */
+.tab.active + .tab-sep,
+.tab-sep:has(+ .tab.active),
+.tab:hover + .tab-sep,
+.tab-sep:has(+ .tab:hover) {
+  opacity: 0;
+}
+
+/* ------ ЗАГОЛОВОК ------------------------------------------------------------- */
+.tab-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* ------ КРЕСТИК УДАЛЕНИЯ (только у открытой вкладки) ---------------------------- */
+.tab-close {
+  /* Сидит в правом углу плашки выбранной вкладки: .tab-title растянута на
+     flex: 1 1 auto, поэтому крестик сам оттесняется к правому краю, а отступ от
+     него до края даёт правый padding вкладки (14px). no-drag наследуется от .tab,
+     поэтому клик по крестику работает без своей строки. */
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  /* Строка букв сидит ниже геометрического центра ячейки: у строчных букв
+     оптическая середина — примерно 21px от верха 40px, а у квадрата 18px центр
+     ровно 20px, поэтому крестик кажется задранным на 1px. Опускаем его на этот
+     пиксель; не хватает или много — менять только это число. */
+  margin-top: 1px;
+  /* Сдвиг к правому краю на 5px (заказ отдельно): видимый зазор от крестика до
+     края плашки становится 14px − 5px = 9px. Правый padding вкладки не меняем —
+     он задаёт ещё и место, где обрезается длинное название. */
+  margin-right: -5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--tab-inactive-text);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.tab-close svg { display: block; }
+
+/* Подсветка под курсором — ТОЛЬКО светление значка до цвета активной вкладки,
+   без круга позади. border-radius: 50% в базовом правиле остаётся нужным лишь
+   для рамки фокуса (:focus-visible ниже). */
+.tab-close:hover {
+  color: var(--tab-active-text);
+}
+
+.tab-close:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+
+/* ------ КНОПКА "+" ---------------------------------------------------------------- */
+.tab-add {
+  /* Размер, отступ и поведение подсветки — один в один с .tabs-arrow: круг 22px,
+     под курсором --tab-inactive-hover, значок светлеет до --tab-active-text. */
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  align-self: center;   /* шапка (.title-bar) тянет детей на всю высоту */
+  /* Стоит ровно посередине между левым краем окна и первой вкладкой. Счёт: от
+     края до вкладки лежит margin слева + сама кнопка (22px) + левый padding
+     полосы (--tab-radius, место под наружную дугу). Чтобы центр кнопки попал в
+     середину этого отрезка, левый отступ должен быть равен правому padding
+     полосы — то есть тоже --tab-radius. Проверяется так: 9 + 22 + 9 = 40px до
+     первой вкладки, центр кнопки 9 + 11 = 20px. */
+  margin: 0 0 0 var(--tab-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tab-inactive-text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  -webkit-app-region: no-drag; /* та же причина, что у .tab */
+}
+
+/* Крестик-плюс рисуется svg, как значки окна: у текстового «+» толщину не
+   задать, да и по базовой линии он сидит криво. */
+.tab-add svg { display: block; }
+
+.tab-add:hover:not(:disabled) {
+  background: var(--tab-inactive-hover);
+  color: var(--tab-active-text);
+}
+
+/* Потолок проектов достигнут — кнопка тусклая и не подсвечивается под
+   курсором (тот же приём, что у стрелок). */
+.tab-add:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ------ ФОКУС (доступность) --------------------------------------------------------- */
+.tab:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.tab-add:focus-visible,
+.nav-btn:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+.btn-primary:focus-visible,
+.btn-danger:focus-visible {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: 2px;
+}
+
+/* ------ ПАНЕЛЬ ПОД ВКЛАДКАМИ (адресная строка) --------------------------------------- */
+.chrome-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--tab-active-bg); /* того же цвета, что активная вкладка — она "врастает" */
+  padding: 6px 10px;
+}
+
+.nav-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tab-active-text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+.address-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--top-bar);
+  color: var(--tab-inactive-text);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.address-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------ КОНТЕНТ СТРАНИЦЫ --------------------------------------------------------------- */
+/* Базовый класс .content живёт в src/App.css (вместе с .app-shell и .app-body) —
+   вслед за разметкой страницы, которая теперь рисуется в App.tsx. Ниже только его
+   части. */
+.content-status { color: #5f6368; }
+
+.content-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.content-head h2 {
+  margin: 0;
+  font-size: var(--fs-head);
+  font-weight: 500;
+}
+
+.id-chip {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #f1f3f4;
+  color: #5f6368;
+  font-size: 12px;
+}
+
+.content-sub {
+  color: #5f6368;
+  font-size: 14px;
+  margin: 8px 0 20px;
+}
+
+.content-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.rename-input {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--fs-base);
+  min-width: 220px;
+  color: var(--page-text);
+}
+
+.rename-input:focus {
+  outline: 2px solid var(--focus-blue);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.btn-primary {
+  height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--google-blue);
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--fs-btn);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) { background: #1765cc; }
+.btn-primary:disabled { background: #dadce0; color: #9aa0a6; cursor: default; }
+
+.btn-danger {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--google-red);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--google-red);
+  font: inherit;
+  font-size: var(--fs-btn);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-danger:hover { background: #fce8e6; }
+
+.empty p { color: #5f6368; margin: 0 0 14px; }
+
+/* ------ МОБИЛЬНАЯ ВЕРСИЯ ------------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .rename-input { min-width: 0; flex: 1 1 160px; }
+}
